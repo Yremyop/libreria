@@ -8,13 +8,25 @@ function validar_sesion() {
     }
 }
 
-function es_admin() {
-    return isset($_SESSION['usuario_rol']) && $_SESSION['usuario_rol'] === 'admin';
+function es_administrador() {
+    return isset($_SESSION['usuario_rol']) && $_SESSION['usuario_rol'] === 'administrador';
 }
 
-function validar_admin() {
+function es_visitante() {
+    return isset($_SESSION['usuario_rol']) && $_SESSION['usuario_rol'] === 'visitante';
+}
+
+function validar_administrador() {
     validar_sesion();
-    if (!es_admin()) {
+    if (!es_administrador()) {
+        header('Location: /4bim/libreria2/index.php');
+        exit;
+    }
+}
+
+function validar_visitante() {
+    validar_sesion();
+    if (!es_visitante()) {
         header('Location: /4bim/libreria2/index.php');
         exit;
     }

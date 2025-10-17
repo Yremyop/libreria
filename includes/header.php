@@ -1,3 +1,14 @@
+<?php
+if (session_status() == PHP_SESSION_NONE) session_start();
+
+// Permitir acceder sin login solo a estas páginas
+$allowedScripts = ['login.php', 'create_default_users.php'];
+$currentScript = basename($_SERVER['PHP_SELF']);
+if (!isset($_SESSION['usuario_id']) && !in_array($currentScript, $allowedScripts)) {
+  header('Location: /4bim/libreria2/admin/login.php');
+  exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -33,7 +44,7 @@
         <li class="nav-item">
           <a class="nav-link" href="/4bim/libreria2/contacto/index.php">Contacto</a>
         </li>
-        <?php if(isset($_SESSION['usuario_rol']) && $_SESSION['usuario_rol'] === 'admin'): ?>
+        <?php if(isset($_SESSION['usuario_rol']) && $_SESSION['usuario_rol'] === 'administrador'): ?>
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="reportesDropdown" role="button" data-bs-toggle="dropdown">
             Reportes
@@ -49,11 +60,11 @@
         <?php if(isset($_SESSION['usuario_id'])): ?>
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-              <?php echo htmlspecialchars($_SESSION['usuario_nombre']); ?>
+              <?php echo htmlspecialchars($_SESSION['usuario_nombre'] ?? $_SESSION['usuario_login']); ?>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="/4bim/libreria2/admin/perfil.php">Mi Perfil</a></li>
-              <?php if($_SESSION['usuario_rol'] === 'admin'): ?>
+              <?php if($_SESSION['usuario_rol'] === 'administrador'): ?>
                 <li><a class="dropdown-item" href="/4bim/libreria2/admin/usuarios.php">Gestionar Usuarios</a></li>
               <?php endif; ?>
               <li><hr class="dropdown-divider"></li>
@@ -62,7 +73,7 @@
               </li>
               <li><a class="dropdown-item" href="/4bim/libreria2/reportes/exportar_excel.php?tipo=productos">Exportar Productos</a></li>
               <li><a class="dropdown-item" href="/4bim/libreria2/reportes/generar_pdf.php?tipo=productos">PDF Productos</a></li>
-              <?php if($_SESSION['usuario_rol'] === 'admin'): ?>
+              <?php if($_SESSION['usuario_rol'] === 'administrador'): ?>
                 <li><a class="dropdown-item" href="/4bim/libreria2/reportes/exportar_excel.php?tipo=usuarios">Exportar Usuarios</a></li>
                 <li><a class="dropdown-item" href="/4bim/libreria2/reportes/generar_pdf.php?tipo=usuarios">PDF Usuarios</a></li>
               <?php endif; ?>

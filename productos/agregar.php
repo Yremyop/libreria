@@ -1,6 +1,9 @@
 <?php
+require_once('../conexion.php');
+// Requerir login y permiso CRUD A (administrador)
+requiere_login();
+verificar_permiso('A');
 include('../includes/header.php');
-include('../conexion.php');
 include('../includes/funciones.php');
 
 $errors = [];

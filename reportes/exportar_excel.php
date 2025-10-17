@@ -11,6 +11,21 @@ header('Expires: 0');
 
 $tipo = $_GET['tipo'] ?? 'productos';
 
+// Verificación de permisos por tipo
+if ($tipo === 'productos') {
+    if (!es_administrador()) {
+        die('Acceso denegado: requiere rol administrador.');
+    }
+} elseif ($tipo === 'proveedores') {
+    if (!es_visitante()) {
+        die('Acceso denegado: requiere rol visitante.');
+    }
+} elseif ($tipo === 'usuarios') {
+    if (!es_administrador()) {
+        die('Acceso denegado: requiere rol administrador.');
+    }
+}
+
 try {
     echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
     echo "<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\">\n";
@@ -63,27 +78,20 @@ try {
             break;
 
         case 'usuarios':
-            // Verificar si es administrador
-            if (!es_admin()) {
-                die("Acceso denegado");
-            }
-
             // Encabezados
             echo "<Row>\n";
             echo "<Cell><Data ss:Type=\"String\">ID</Data></Cell>\n";
-            echo "<Cell><Data ss:Type=\"String\">Nombre</Data></Cell>\n";
-            echo "<Cell><Data ss:Type=\"String\">Email</Data></Cell>\n";
+            echo "<Cell><Data ss:Type=\"String\">Login</Data></Cell>\n";
             echo "<Cell><Data ss:Type=\"String\">Rol</Data></Cell>\n";
             echo "<Cell><Data ss:Type=\"String\">Fecha Registro</Data></Cell>\n";
             echo "</Row>\n";
 
             // Datos
-            $stmt = $conn->query("SELECT id, nombre, email, rol, fecha_registro FROM usuarios ORDER BY nombre");
+            $stmt = $conn->query("SELECT iduser, login, rol, fecha_registro FROM usuarios ORDER BY login");
             while($usuario = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 echo "<Row>\n";
-                echo "<Cell><Data ss:Type=\"Number\">" . $usuario['id'] . "</Data></Cell>\n";
-                echo "<Cell><Data ss:Type=\"String\">" . htmlspecialchars($usuario['nombre']) . "</Data></Cell>\n";
-                echo "<Cell><Data ss:Type=\"String\">" . htmlspecialchars($usuario['email']) . "</Data></Cell>\n";
+                echo "<Cell><Data ss:Type=\"Number\">" . $usuario['iduser'] . "</Data></Cell>\n";
+                echo "<Cell><Data ss:Type=\"String\">" . htmlspecialchars($usuario['login']) . "</Data></Cell>\n";
                 echo "<Cell><Data ss:Type=\"String\">" . htmlspecialchars($usuario['rol']) . "</Data></Cell>\n";
                 echo "<Cell><Data ss:Type=\"String\">" . $usuario['fecha_registro'] . "</Data></Cell>\n";
                 echo "</Row>\n";

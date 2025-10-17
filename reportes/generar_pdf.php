@@ -30,6 +30,19 @@ class PDF extends FPDF {
 
 $tipo = $_GET['tipo'] ?? 'productos';
 
+// Control de permisos por tipo de reporte
+if ($tipo === 'productos') {
+    // Reporte de productos -> CRUD A -> administrador
+    if (!es_administrador()) {
+        die('Acceso denegado: requiere rol administrador.');
+    }
+} elseif ($tipo === 'proveedores') {
+    // Reporte de proveedores -> CRUD B -> visitante
+    if (!es_visitante()) {
+        die('Acceso denegado: requiere rol visitante.');
+    }
+}
+
 // Crear instancia de PDF
 $pdf = new PDF();
 $pdf->AliasNbPages(); // Para {nb} en el footer

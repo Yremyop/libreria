@@ -1,4 +1,8 @@
 <?php
+require_once('../conexion.php');
+// Requerir login y permiso CRUD B (visitante)
+requiere_login();
+verificar_permiso('B');
 include('../includes/header.php');
 include('../conexion.php');
 

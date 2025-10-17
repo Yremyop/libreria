@@ -7,24 +7,24 @@ include('../conexion.php');
 $stmt = $conn->query("SELECT COUNT(*) FROM usuarios");
 $count = $stmt->fetchColumn();
 
-// Si no hay usuarios, redirigir al registro
+// Si no hay usuarios, redirigir al registro (o instruir a ejecutar create_default_users)
 if ($count === 0) {
-    header('Location: register.php');
-    exit;
+    $error = 'No hay usuarios registrados. Ejecuta admin/create_default_users.php para crear usuarios por defecto.';
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email']);
+    $login = trim($_POST['login']);
     $password = $_POST['password'];
     
     try {
-        $stmt = $conn->prepare("SELECT id, nombre, email, password, rol FROM usuarios WHERE email = ?");
-        $stmt->execute([$email]);
-        $usuario = $stmt->fetch();
+        $stmt = $conn->prepare("SELECT iduser, login, password, rol FROM usuarios WHERE login = ? AND estado = 'activo'");
+        $stmt->execute([$login]);
+        $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
         
         if ($usuario && password_verify($password, $usuario['password'])) {
-            $_SESSION['usuario_id'] = $usuario['id'];
-            $_SESSION['usuario_nombre'] = $usuario['nombre'];
+            // Establecer sesión con iduser y rol
+            $_SESSION['usuario_id'] = $usuario['iduser'];
+            $_SESSION['usuario_login'] = $usuario['login'];
             $_SESSION['usuario_rol'] = $usuario['rol'];
             
             header('Location: ../index.php');

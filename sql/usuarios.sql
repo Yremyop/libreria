@@ -1,13 +1,13 @@
--- Estructura de la tabla usuarios
+-- Estructura de la tabla usuarios para control de accesos del sistema
+-- Nota: esta tabla usa columnas compatibles con la lógica de autenticación
 CREATE TABLE IF NOT EXISTS usuarios (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(100) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
+    iduser INT AUTO_INCREMENT PRIMARY KEY,
+    login VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    rol ENUM('admin', 'usuario') NOT NULL DEFAULT 'usuario',
-    foto_perfil VARCHAR(255) DEFAULT NULL,
+    rol ENUM('administrador','visitante') NOT NULL DEFAULT 'visitante',
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    ultimo_acceso TIMESTAMP NULL DEFAULT NULL,
-    estado ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
-    UNIQUE KEY unique_email (email)
+    estado ENUM('activo','inactivo') NOT NULL DEFAULT 'activo'
 );
+
+-- NOTA: no insertamos contraseñas en texto plano aquí. Usa el script
+-- admin/create_default_users.php para crear los usuarios por primera vez

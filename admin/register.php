@@ -18,17 +18,15 @@ $success = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nombre = trim($_POST['nombre']);
-    $email = trim($_POST['email']);
+    $login = trim($_POST['email']); // reutilizamos el campo como login
     $password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
     
     // Validaciones
     if (empty($nombre)) {
         $error = 'El nombre es obligatorio';
-    } elseif (empty($email)) {
-        $error = 'El email es obligatorio';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'El email no es válido';
+    } elseif (empty($login)) {
+        $error = 'El login es obligatorio';
     } elseif (empty($password)) {
         $error = 'La contraseña es obligatoria';
     } elseif (strlen($password) < 6) {
@@ -37,16 +35,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Las contraseñas no coinciden';
     } else {
         try {
-            // Verificar si el email ya existe
-            $stmt = $conn->prepare("SELECT id FROM usuarios WHERE email = ?");
-            $stmt->execute([$email]);
+            // Verificar si el login ya existe
+            $stmt = $conn->prepare("SELECT iduser FROM usuarios WHERE login = ?");
+            $stmt->execute([$login]);
             if ($stmt->fetch()) {
-                $error = 'Este email ya está registrado';
+                $error = 'Este login ya está registrado';
             } else {
                 // Crear el primer usuario como administrador
                 $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-                $stmt = $conn->prepare("INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, 'admin')");
-                if ($stmt->execute([$nombre, $email, $hashed_password])) {
+                $stmt = $conn->prepare("INSERT INTO usuarios (login, password, rol) VALUES (?, ?, 'administrador')");
+                if ($stmt->execute([$login, $hashed_password])) {
                     $success = true;
                 } else {
                     $error = 'Error al crear el usuario';
@@ -88,11 +86,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
                             
                             <div class="mb-3">
-                                <label for="email" class="form-label">Email</label>
-                                <input type="email" class="form-control" id="email" name="email" required
+                                <label for="email" class="form-label">Login de administrador</label>
+                                <input type="text" class="form-control" id="email" name="email" required
                                        value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>">
                                 <div class="invalid-feedback">
-                                    Por favor ingrese un email válido
+                                    Por favor ingrese un login válido
                                 </div>
                             </div>
                             
