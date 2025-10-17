@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <div class="row">
         <div class="col-md-8 offset-md-2">
             <h2>Contacto</h2>
-            <p class="lead">¿Tienes alguna pregunta o comentario? ¡Escríbenos!</p>
+            <p class="lead">¿Si tienes alguna pregunta o comentario? ¡Puedes escríbirnos!</p>
             
             <?php if (isset($success)): ?>
                 <div class="alert alert-success"><?php echo $success; ?></div>

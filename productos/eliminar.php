@@ -10,14 +10,23 @@ if (!$id) {
 }
 
 try {
-    // Verificar que el producto existe
-    $stmt = $conn->prepare("SELECT id FROM libros_utiles WHERE id = ?");
+    // Verificar que el producto existe y obtener imagen
+    $stmt = $conn->prepare("SELECT id, imagen FROM libros_utiles WHERE id = ?");
     $stmt->execute([$id]);
+    $producto = $stmt->fetch(PDO::FETCH_ASSOC);
     
-    if ($stmt->rowCount() === 0) {
+    if (!$producto) {
         $_SESSION['error'] = "El producto no existe.";
         header('Location: listar.php');
         exit;
+    }
+    
+    // Eliminar la imagen asociada si existe
+    if (!empty($producto['imagen'])) {
+        $ruta_imagen = __DIR__ . '/../uploads/productos/' . $producto['imagen'];
+        if (file_exists($ruta_imagen)) {
+            unlink($ruta_imagen);
+        }
     }
     
     // Preparar y ejecutar eliminación

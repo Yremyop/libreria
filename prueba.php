@@ -1,5 +1,5 @@
 <?php
-$mysqli = new mysqli("localhost:33065", "root", "1234", "libreria");
+$mysqli = new mysqli("localhost:33065", "root", "", "libreria");
 
 // Verificar conexión
 if ($mysqli->connect_error) {
